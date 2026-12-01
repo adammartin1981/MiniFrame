@@ -1,0 +1,22 @@
+# Android signing keys and credentials
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+.env.*
+local.properties
+
+# Build output
+out/
+build/
+.gradle/
+*.apk
+*.aab
+
+# macOS
+.DS_Store
+
+# Local/editor files
+.vscode/
+.idea/

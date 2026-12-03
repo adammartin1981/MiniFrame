@@ -10,6 +10,7 @@ import android.view.ViewTreeObserver;
 // FireFrame as an app: the Home screen in a window of its own. See HomeScreen for everything else.
 public class MainActivity extends Activity {
     HomeScreen screen;
+    static volatile boolean foreground;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -38,6 +39,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (screen == null) return; // finished in onCreate by the crash guard, see there
+        foreground = true;
         HomeService.pausedUntil = 0;
         HomeWatcher.start(this);
         screen.onShown(false);
@@ -51,6 +53,12 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+    }
+
+    @Override
+    protected void onPause() {
+        foreground = false;
+        super.onPause();
     }
 
     // Fire TV starts on Amazon's home screen; this opens FireFrame as soon as the TV has booted, or FireFrame has updated.

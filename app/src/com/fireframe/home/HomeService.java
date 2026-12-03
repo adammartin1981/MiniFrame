@@ -335,6 +335,8 @@ public class HomeService extends AccessibilityService {
             return;
         }
         if (paused()) return;
+        // Ignore repeated Amazon launcher events while FireFrame is already visible.
+        if (MainActivity.foreground) return;
         show();
         startActivity(new Intent(this, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));

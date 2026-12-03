@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.PixelFormat;
 import android.os.SystemClock;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
@@ -323,6 +324,7 @@ public class HomeService extends AccessibilityService {
 
     // Amazon's home screen opened. Cover it and bring up the FireFrame app.
     void cover() {
+        Log.i("MiniFrameCover", "cover() called; foreground=" + MainActivity.foreground + ", paused=" + paused() + "\n" + Log.getStackTraceString(new Throwable("cover caller")));
         if ("off".equals(Updater.prefs(this).getString("amazon_block", "on"))) return; // Amazon's home screen is left alone
         if (Safe.active(this)) {
             // Safe mode: Amazon's home screen stays on screen. Say so once, so it isn't a mystery.
@@ -335,11 +337,23 @@ public class HomeService extends AccessibilityService {
             return;
         }
         if (paused()) return;
+        // Never interrupt another app because of a stale Amazon launcher event.
+        if (!amazonHomeIsFocused()) return;
         // Ignore repeated Amazon launcher events while FireFrame is already visible.
         if (MainActivity.foreground) return;
         show();
+        Log.i("MiniFrameCover", "cover() PASSED GUARDS - launching MainActivity");
         startActivity(new Intent(this, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
+    }
+
+    boolean amazonHomeIsFocused() {
+        for (AccessibilityWindowInfo w : getWindows()) {
+            if (!w.isFocused()) continue;
+            AccessibilityNodeInfo root = w.getRoot();
+            return root != null && AMAZON_HOME.contentEquals(root.getPackageName());
+        }
+        return false;
     }
 
     void show() {
